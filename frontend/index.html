@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ANA · Kantipur City College Front Desk</title>
+    <link rel="stylesheet" href="/static/styles.css?v=11" />
+  </head>
+  <body>
+    <div class="app-root">
+      <!-- Unified Single-Line Navigation Header -->
+      <header class="site-header" id="siteHeader">
+        <button class="brand-wordmark" id="brandHomeBtn" type="button" aria-label="Go to Home">
+          <span class="brand-mark">KCC</span>
+          <span class="brand-name">ANA Front Desk</span>
+        </button>
+
+        <nav class="segmented nav-segmented" id="viewNav" role="tablist" aria-label="Workspace views">
+          <button class="seg-btn active" data-view="home" role="tab" aria-selected="true" type="button">Home</button>
+          <button class="seg-btn" data-view="desk" role="tab" aria-selected="false" type="button">ANA Desk</button>
+          <button class="seg-btn" data-view="data" role="tab" aria-selected="false" type="button">
+            Manage Data <span class="seg-count" id="navNoticeCount">0</span>
+          </button>
+        </nav>
+
+        <div class="header-status">
+          <span class="clock-readout" id="clockText" title="Kathmandu Local Time (NPT)">Kathmandu Time</span>
+          <span class="header-divider" aria-hidden="true"></span>
+          <span class="status-readout" id="statusPill">
+            <span class="state-dot ready" id="statusDot"></span>
+            <span id="statusText">Ready</span>
+          </span>
+        </div>
+      </header>
+
+      <!-- ==================== VIEW 1: FIRST SCREEN / MAIN HUB ==================== -->
+      <section class="view view-home" id="viewHome" aria-label="Welcome Hub">
+        <div class="home-hero">
+          <div class="home-hero-media" aria-hidden="true">
+            <img src="/assets/ui/kcc_atrium.png" alt="" onerror="this.style.display='none'" />
+          </div>
+          <div class="home-hero-content">
+            <h1>Welcome to Kantipur City College</h1>
+            <p class="home-lead">
+              Start a live front-desk conversation with ANA or update college notices and knowledge files offline.
+            </p>
+          </div>
+        </div>
+
+        <div class="home-paths">
+          <!-- Path 1: Launch ANA Receptionist Session -->
+          <article class="path-pane path-primary">
+            <div class="path-media">
+              <img src="/assets/avatar/neutral" alt="ANA AI Receptionist portrait" />
+            </div>
+            <div class="path-body">
+              <h2>Talk to ANA</h2>
+              <p>
+                Ask about KCC programs, faculty, clubs, live teacher schedules, and active notices using voice or text with synchronized lip-sync video.
+              </p>
+              <div class="path-meta" id="homeSystemSummary">Local LLM, Whisper voice, Kokoro speech, and Wav2Lip ready.</div>
+              <div class="path-action">
+                <button class="btn-primary" id="startAnaBtn" type="button">Start ANA Session</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Path 2: Manage Notices & College Data -->
+          <article class="path-pane path-admin">
+            <div class="path-body">
+              <h2>Manage College Data</h2>
+              <p>
+                Upload notice photos, PDFs, Word documents, or text files with offline CPU OCR, set automatic expiry dates, and edit permanent college files live.
+              </p>
+              <dl class="data-summary-list">
+                <div class="summary-row">
+                  <dt>Active notices</dt>
+                  <dd id="homeActiveNotices">0</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Archived expired notices</dt>
+                  <dd id="homeExpiredNotices">0</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>College knowledge files</dt>
+                  <dd id="homeKnowledgeCount">26</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Supported notice formats</dt>
+                  <dd>PNG, JPG, WEBP, PDF, DOCX, TXT</dd>
+                </div>
+              </dl>
+              <div class="path-action">
+                <button class="btn-secondary" id="openDataHubBtn" type="button">Open Data Manager</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: ANA FRONT-DESK SESSION ==================== -->
+      <section class="view view-desk hidden" id="viewDesk" aria-label="ANA Receptionist Session">
+        <div class="desk-layout">
+          <!-- Left Stage: Talking Avatar -->
+          <aside class="stage-column">
+            <div class="avatar-stage" id="avatarFrame">
+              <img id="avatarImage" src="/assets/avatar/neutral" alt="ANA Receptionist" />
+              <video id="avatarVideo" class="hidden" playsinline></video>
+            </div>
+
+            <div class="caption-panel">
+              <div class="caption-top">
+                <span class="caption-who">ANA says</span>
+                <span class="caption-metrics" id="metricsText">Lip-Sync Ready</span>
+              </div>
+              <p class="caption-copy" id="captionText">
+                Namaste! Welcome to Kantipur City College. I am ANA, how may I assist you today?
+              </p>
+              <div class="meter-track" aria-hidden="true">
+                <div class="meter-fill" id="meterFill"></div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Panel: Conversation & Controls -->
+          <div class="conversation-column">
+            <div class="desk-toolbar">
+              <h2 class="pane-title">Visitor conversation</h2>
+              <div class="toolbar-controls">
+                <div class="segmented compact" role="group" aria-label="Avatar output mode">
+                  <button class="seg-btn active" id="modeVideoBtn" type="button">Lip-Sync</button>
+                  <button class="seg-btn" id="modeVoiceBtn" type="button">Voice Only</button>
+                </div>
+                <div class="segmented compact" role="group" aria-label="Audio output">
+                  <button class="seg-btn active" id="soundOnBtn" type="button">Sound On</button>
+                  <button class="seg-btn" id="soundOffBtn" type="button">Muted</button>
+                </div>
+                <button class="btn-ghost danger" id="resetBtn" type="button" title="Start a fresh visitor session">
+                  New Visitor
+                </button>
+              </div>
+            </div>
+
+            <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+            <div class="quick-prompts" id="quickPrompts" aria-label="Suggested questions">
+              <button class="prompt-link" data-q="Tell me about Kantipur City College" type="button">About KCC</button>
+              <button class="prompt-link" data-q="Who is the Principal of KCC?" type="button">Principal</button>
+              <button class="prompt-link" data-q="Compare BCA-IT and BIT programs" type="button">BCA-IT vs BIT</button>
+              <button class="prompt-link" data-q="Are there any new notices today?" type="button">Latest notices</button>
+              <button class="prompt-link" data-q="Where is Ravi Sir right now?" type="button">Ravi Sir now</button>
+              <button class="prompt-link" data-q="What are the admission requirements for BCA-IT?" type="button">Admissions</button>
+              <button class="prompt-link" data-q="What is the phone number and address of KCC?" type="button">Contact info</button>
+            </div>
+
+            <div class="composer-bar">
+              <button class="mic-btn" id="micBtn" type="button" title="Click to speak, click again to send">
+                <span class="mic-indicator" aria-hidden="true"></span>
+                <span id="micLabel">Speak</span>
+              </button>
+              <button class="auto-btn" id="autoMicBtn" type="button" title="Hands-free voice detection (pauses while ANA speaks)">
+                Auto
+              </button>
+              <form class="input-form" id="promptForm">
+                <input
+                  id="promptInput"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Ask about KCC programs, faculty, schedules, or active notices..."
+                />
+                <button class="btn-primary send-btn" id="sendBtn" type="submit">Send</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: FULL-SCREEN DATA & NOTICES MANAGER ==================== -->
+      <section class="view view-data hidden" id="viewData" aria-label="Knowledge and Notices Manager">
+        <div class="data-header">
+          <div>
+            <h2>Knowledge &amp; Notices Manager</h2>
+            <p class="data-sub">
+              Extract notices with offline CPU OCR, manage automatic expiry dates, or edit permanent college files.
+            </p>
+          </div>
+          <div class="data-header-actions">
+            <div class="segmented" role="tablist" aria-label="Data manager sections">
+              <button class="seg-btn active" data-tab="notices" role="tab" aria-selected="true" type="button">
+                Notices &amp; OCR <span class="seg-count" id="tabNoticesCount">0</span>
+              </button>
+              <button class="seg-btn" data-tab="knowledge" role="tab" aria-selected="false" type="button">
+                College Knowledge <span class="seg-count" id="tabFilesCount">0</span>
+              </button>
+            </div>
+            <button class="btn-ghost" id="reindexBtn" type="button" title="Rebuild Hybrid RAG and Nepali Lexicon">
+              Re-Index Now
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: Notices & OCR -->
+        <div class="data-panel" id="tabPanelNotices">
+          <div class="notices-workspace">
+            <!-- Left Pane: Upload + Form -->
+            <div class="workspace-pane compose-pane">
+              <div class="pane-head">
+                <h3 id="noticeFormTitle">Upload &amp; publish notice</h3>
+                <button class="text-action hidden" id="cancelNoticeEditBtn" type="button">Cancel edit</button>
+              </div>
+
+              <div class="dropzone" id="ocrDropzone" tabindex="0" role="button" aria-label="Upload notice file for extraction">
+                <input
+                  type="file"
+                  id="ocrFileInput"
+                  accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.pdf,.docx,.txt"
+                  class="hidden"
+                />
+                <div class="dropzone-idle" id="dropzoneIdle">
+                  <div class="dropzone-icon" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </div>
+                  <div class="dropzone-title">Drop a notice image, PDF, Word (.docx), or text file here</div>
+                  <div class="dropzone-sub">
+                    or <span class="dropzone-browse">browse computer</span> · PNG, JPG, WEBP, PDF (1 to 3 pages), DOCX, TXT
+                  </div>
+                </div>
+
+                <!-- Animated Extraction Progress State -->
+                <div class="dropzone-extracting hidden" id="dropzoneExtracting" aria-live="polite">
+                  <div class="extract-row">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <div class="extract-copy">
+                      <div class="extract-stage" id="extractStageText">Extracting text offline...</div>
+                      <div class="extract-file" id="extractFileMeta">Preparing file</div>
+                    </div>
+                  </div>
+                  <div class="shimmer-track" aria-hidden="true">
+                    <div class="shimmer-bar"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ocr-banner hidden" id="ocrStatusBar" role="status"></div>
+
+              <form id="noticeForm" class="notice-form">
+                <input type="hidden" id="noticeEditId" value="" />
+                <input type="hidden" id="noticeSourceFile" value="" />
+
+                <label class="field-group">
+                  <span class="field-label">Notice title</span>
+                  <input id="noticeTitleInput" type="text" placeholder="e.g., Winter AI Expo Registration" required />
+                </label>
+
+                <div class="date-grid">
+                  <label class="field-group">
+                    <span class="field-label">Active from (Kathmandu)</span>
+                    <input id="noticeStartInput" type="date" required />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Expires on (inclusive)</span>
+                    <input id="noticeExpiryInput" type="date" required />
+                  </label>
+                </div>
+                <div class="inline-warning hidden" id="dateValidationMsg">
+                  Expiry date cannot be earlier than the active start date.
+                </div>
+
+                <label class="field-group">
+                  <span class="field-label-row">
+                    <span class="field-label">Notice text (editable before publishing)</span>
+                    <span class="char-counter" id="noticeCharCount">0 chars</span>
+                  </span>
+                  <textarea
+                    id="noticeTextInput"
+                    rows="7"
+                    placeholder="Upload a file above to auto-extract text, or type notice details directly..."
+                    required
+                  ></textarea>
+                </label>
+
+                <div class="form-footer">
+                  <button class="btn-primary" id="saveNoticeBtn" type="submit">Publish Notice</button>
+                  <button class="btn-ghost" id="clearNoticeBtn" type="button">Clear form</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Right Pane: Published Notices -->
+            <div class="workspace-pane list-pane">
+              <div class="pane-head">
+                <h3>Published notices</h3>
+                <div class="segmented compact" id="noticeFilterPills" role="tablist" aria-label="Filter notices by status">
+                  <button class="seg-btn active" data-filter="all" type="button">All <span class="seg-count" id="fltAll">0</span></button>
+                  <button class="seg-btn" data-filter="active" type="button">Active <span class="seg-count" id="fltActive">0</span></button>
+                  <button class="seg-btn" data-filter="upcoming" type="button">Upcoming <span class="seg-count" id="fltUpcoming">0</span></button>
+                  <button class="seg-btn" data-filter="expired" type="button">Expired <span class="seg-count" id="fltExpired">0</span></button>
+                </div>
+              </div>
+              <p class="pane-note">
+                Active notices appear in ANA's answers immediately. Expired notices are automatically hidden unless a visitor specifically asks about them.
+              </p>
+              <div class="notices-list" id="noticesList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Permanent College Knowledge Files -->
+        <div class="data-panel hidden" id="tabPanelKnowledge">
+          <div class="knowledge-workspace">
+            <aside class="workspace-pane files-pane">
+              <div class="pane-head">
+                <h3>Data files</h3>
+                <button class="btn-ghost accent" id="newKnowledgeBtn" type="button">+ New File</button>
+              </div>
+              <input class="search-field" id="fileSearchInput" type="search" placeholder="Search college files..." />
+              <div class="files-list" id="knowledgeFilesList"></div>
+            </aside>
+
+            <div class="workspace-pane editor-pane">
+              <div class="editor-head">
+                <div class="editor-file-info">
+                  <input
+                    id="knowledgeFilenameInput"
+                    class="filename-field"
+                    type="text"
+                    placeholder="Select a file or enter new filename.txt"
+                    readonly
+                  />
+                  <span class="unsaved-flag hidden" id="unsavedIndicator">Unsaved changes</span>
+                  <span class="editor-meta" id="knowledgeMetaBadge">No file selected</span>
+                </div>
+                <div class="editor-actions">
+                  <button class="btn-ghost danger hidden" id="deleteKnowledgeBtn" type="button">Delete</button>
+                  <button class="btn-primary" id="saveKnowledgeBtn" type="button" disabled>Save &amp; Re-Index</button>
+                </div>
+              </div>
+              <textarea
+                id="knowledgeContentInput"
+                class="knowledge-editor"
+                placeholder="Select a knowledge file on the left to review or edit its contents, or click + New File to add permanent college records. Press Ctrl+S to save."
+                disabled
+              ></textarea>
+              <div class="editor-statusbar">
+                <span id="editorStats">0 lines · 0 characters</span>
+                <span>Shortcut: Ctrl+S to Save &amp; Re-Index</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Global Toast Notification -->
+    <div class="toast hidden" id="globalToast" role="status" aria-live="polite"></div>
+
+    <script src="/static/app.js?v=9"></script>
+  </body>
+</html>

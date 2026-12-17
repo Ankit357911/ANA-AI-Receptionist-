@@ -1,0 +1,16 @@
+Step 1 — Greeting & Live Time (shows instant speed + Nepal time)
+"Namaste."
+
+"What is the time?"
+
+
+Step 2 — KCC Fact & Nepali Name (shows Hybrid RAG + Nepali lexicon)
+"Who is the Principal?"
+
+"Tell me about BCA."
+
+
+Step 3 — Live Schedule + Memory (shows live time logic + follow-up memory)
+"Where is Ravi Sir now?"
+
+"When is he free?"

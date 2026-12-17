@@ -1,6 +1,29 @@
-$env:ANA_STT_DEVICE='cuda'
-$env:ANA_TTS_DEVICE='cuda'
-$env:ANA_EMBED_DEVICE='cuda'
-$env:ANA_PRELOAD_TTS='1'
-$env:ANA_PRELOAD_STT='1'
-venv\Scripts\python.exe -m uvicorn web_app:app --host 127.0.0.1 --port 8010
+Option 1 — One-Command Startup (Recommended)
+
+Open PowerShell in c:\Users\Acer\Desktop\AI Receptionist and run start_ana.ps1:
+
+powershell
+cd "c:\Users\Acer\Desktop\AI Receptionist"
+.\start_ana.ps1
+
+Wait ~20–30 seconds for warmup, then open http://127.0.0.1:8020 in your browser.
+(If Windows ever blocks running .ps1 scripts, run with: powershell -ExecutionPolicy Bypass -File .\start_ana.ps1)
+
+Option 2 — Start Manually (Two Terminals)
+
+If you prefer starting them separately (or if ollama isn't in PATH):
+
+Terminal 1 (Ollama LLM with low-VRAM flags):
+
+powershell
+$env:OLLAMA_HOST = "127.0.0.1:11434"
+$env:OLLAMA_MAX_LOADED_MODELS = "1"
+$env:OLLAMA_FLASH_ATTENTION = "1"
+$env:OLLAMA_KV_CACHE_TYPE = "q8_0"
+& "C:\Users\Acer\AppData\Local\Programs\Ollama\ollama.EXE" serve
+
+Terminal 2 (ANA Web Server):
+
+powershell
+cd "c:\Users\Acer\Desktop\AI Receptionist"
+.\venv\Scripts\python.exe main.py
